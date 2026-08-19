@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFX Galeba — Personal Events & Attendance</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #f0ebe3;
+    padding: 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sfx-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #fff8f0 0%, #ffffff 100%);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .sfx-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+    color: white;
+    padding: 24px 20px 20px;
+    text-align: center;
+    position: relative;
+  }
+  .sfx-group-tag {
+    display: inline-block;
+    background: rgba(212,168,83,0.2);
+    border: 1px solid rgba(212,168,83,0.4);
+    color: #d4a853;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .sfx-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .sfx-header p {
+    font-size: 12px;
+    opacity: 0.85;
+    margin: 6px 0 0;
+  }
+  .sfx-header-date {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .sfx-body { padding: 20px; }
+
+  /* Name Selector */
+  .sfx-name-bar {
+    background: linear-gradient(135deg, #fef9f3, #fff5f5);
+    border: 2px dashed #d4a853;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .sfx-name-bar label {
+    display: block;
+    font-size: 12px;
+    color: #1e3a5f;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .sfx-name-bar select {
+    width: 100%;
+    max-width: 320px;
+    padding: 10px 14px;
+    border: 2px solid #d4a853;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e3a5f;
+    background: white;
+    cursor: pointer;
+    outline: none;
+  }
+  .sfx-name-bar select:focus { border-color: #2d5a87; }
+  .sfx-personal-greeting {
+    font-size: 16px;
+    color: #1e3a5f;
+    font-weight: 600;
+    margin: 12px 0 0;
+    min-height: 24px;
+  }
+  .sfx-personal-greeting .dear { color: #b85c38; }
+
+  .sfx-greeting {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .sfx-divider {
+    display: flex;
+    align-items: center;
+    margin: 14px 0;
+  }
+  .sfx-divider-line { flex: 1; height: 1px; background: #e0d5c7; }
+  .sfx-divider-icon { padding: 0 10px; color: #d4a853; font-size: 12px; }
+  .sfx-card {
+    border-radius: 0 12px 12px 0;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .sfx-card-gold { background: #fef9f3; border-left: 4px solid #d4a853; }
+  .sfx-card-blue { background: #f3f8ff; border-left: 4px solid #2d5a87; }
+  .sfx-card-red { background: #fff5f5; border-left: 4px solid #c75b5b; }
+  .sfx-card h2 {
+    color: #1e3a5f;
+    font-size: 15px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sfx-badge {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+    flex-shrink: 0;
+  }
+  .sfx-badge-gold { background: #d4a853; }
+  .sfx-badge-blue { background: #2d5a87; }
+  .sfx-badge-red { background: #c75b5b; }
+  .sfx-card p {
+    font-size: 13px;
+    color: #444;
+    line-height: 1.6;
+    margin: 0 0 8px;
+  }
+  .sfx-info {
+    background: white;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 8px 0;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.7;
+  }
+  .sfx-info-dashed { border: 1px dashed #d4a853; }
+  .sfx-info-solid { border: 1px solid #c8ddf0; }
+  .sfx-info-red { border: 1px dashed #e0b0b0; }
+  .sfx-info strong { color: #1e3a5f; }
+  .sfx-highlight { color: #b85c38; }
+  .sfx-small { font-size: 11px; color: #888; font-style: italic; }
+  .sfx-raffle-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sfx-raffle-item { text-align: center; flex: 1; min-width: 80px; }
+  .sfx-raffle-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .sfx-raffle-value { font-size: 13px; color: #1e3a5f; font-weight: 600; }
+  .sfx-attendance-bar {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+    color: white;
+  }
+  .sfx-attendance-bar h3 { font-size: 16px; margin: 0 0 6px; }
+  .sfx-attendance-bar p { font-size: 12px; opacity: 0.9; margin: 0 0 14px; }
+  .sfx-btn {
+    display: inline-block;
+    background: #d4a853;
+    color: #1e3a5f;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 28px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(212,168,83,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .sfx-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(212,168,83,0.4); }
+  .sfx-btn:active { transform: translateY(0); }
+  .sfx-list-wrap {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .sfx-list-wrap h4 {
+    font-size: 13px;
+    color: #1e3a5f;
+    text-align: center;
+    margin: 0 0 10px;
+  }
+  .sfx-attendee {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #444;
+  }
+  .sfx-attendee-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d4a853, #c49b48);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .sfx-attendee-name { flex: 1; font-weight: 600; color: #1e3a5f; }
+  .sfx-attendee-count { color: #888; font-size: 11px; }
+  .sfx-attendee-status {
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .sfx-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  .sfx-modal-overlay.active { display: flex; }
+  .sfx-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 380px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+    position: relative;
+  }
+  .sfx-modal-close {
+    position: absolute;
+    top: 12px; right: 16px;
+    font-size: 20px;
+    color: #888;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .sfx-modal h3 {
+    color: #1e3a5f;
+    font-size: 18px;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .sfx-modal-sub {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 18px;
+  }
+  .sfx-form-group { margin-bottom: 14px; }
+  .sfx-form-group label {
+    display: block;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .sfx-form-group input, .sfx-form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .sfx-form-group input:focus, .sfx-form-group select:focus { border-color: #2d5a87; }
+  .sfx-submit-btn {
+    width: 100%;
+    background: #25d366;
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .sfx-submit-btn:hover { background: #1ebe57; }
+  .sfx-note {
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .sfx-success { text-align: center; padding: 10px 0; }
+  .sfx-success-icon {
+    width: 50px; height: 50px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .sfx-success h4 { color: #1e3a5f; font-size: 16px; margin: 0 0 6px; }
+  .sfx-success p { font-size: 13px; color: #555; margin: 0 0 14px; }
+  .sfx-footer {
+    background: #1e3a5f;
+    color: white;
+    text-align: center;
+    padding: 14px;
+  }
+  .sfx-footer p { margin: 0; font-size: 11px; opacity: 0.8; }
+  .sfx-committee-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    text-align: center;
+    font-size: 11px;
+    color: #555;
+  }
+  .sfx-committee-grid .sig-name { font-weight: 600; color: #1e3a5f; }
+  .sfx-committee-grid .sig-role { color: #888; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @media (max-width: 480px) {
+    .sfx-raffle-row { flex-direction: column; }
+    .sfx-raffle-item { min-width: 100%; }
+    .sfx-committee-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .sfx-btn:focus-visible, .sfx-submit-btn:focus-visible,
+  .sfx-name-bar select:focus-visible,
+  .sfx-form-group input:focus-visible, .sfx-form-group select:focus-visible {
+    outline: 3px solid rgba(45,90,135,0.3);
+    outline-offset: 2px;
+  }
+  .sfx-btn:disabled, .sfx-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+  body.sfx-modal-open { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="sfx-wrap">
+  <div class="sfx-header">
+    <div class="sfx-header-date">04/08/2026</div>
+    <div class="sfx-group-tag">&#9940; Galeba St. Francis Xavier Catholic Church Group</div>
+    <h1>Events & Activities</h1>
+    <p>SFX Catholic Community — POM & Central</p>
+  </div>
+
+  <div class="sfx-body">
+    <!-- Personal Name Selector -->
+    <div class="sfx-name-bar">
+      <label>&#128100; Select Your Name</label>
+      <select id="nameSelector" onchange="updateGreeting()">
+        <option value="">-- Choose your name --</option>
+        <option value="Mareta Bagere">Mareta Bagere</option>
+        <option value="Emmanuel Bagere">Emmanuel Bagere</option>
+        <option value="Domathilda Bagere">Domathilda Bagere</option>
+        <option value="Kapi Jeffrey">Kapi Jeffrey</option>
+        <option value="Vitugu Jeffrey">Vitugu Jeffrey</option>
+        <option value="Loadin Jeffrey">Loadin Jeffrey</option>
+        <option value="Mabone Gigiro">Mabone Gigiro</option>
+        <option value="Owen Gigiro">Owen Gigiro</option>
+        <option value="Fidales Gigiro">Fidales Gigiro</option>
+        <option value="Bore Bagere">Bore Bagere</option>
+        <option value="Junior Bagere">Junior Bagere</option>
+        <option value="Kila Bagere">Kila Bagere</option>
+        <option value="Albert Peter">Albert Peter</option>
+        <option value="Lillian Peter">Lillian Peter</option>
+        <option value="Susan Sylvester">Susan Sylvester</option>
+        <option value="Iobu Sylvester">Iobu Sylvester</option>
+        <option value="Simon Sylvester">Simon Sylvester</option>
+        <option value="Steven Alfred">Steven Alfred</option>
+        <option value="Raphaël Alfred">Raphaël Alfred</option>
+        <option value="Mareta Alfred">Mareta Alfred</option>
+        <option value="Mark Jerry">Mark Jerry</option>
+        <option value="Rose Jerry">Rose Jerry</option>
+        <option value="Stanley Jerry">Stanley Jerry</option>
+        <option value="Noel Jerry">Noel Jerry</option>
+        <option value="Jerome Jerry">Jerome Jerry</option>
+        <option value="Goila Mogona">Goila Mogona</option>
+        <option value="Andrew Mogona">Andrew Mogona</option>
+        <option value="Eldy Andrew">Eldy Andrew</option>
+        <option value="Beverley Andrew">Beverley Andrew</option>
+        <option value="Gali Gebena">Gali Gebena</option>
+        <option value="Rita Gebena">Rita Gebena</option>
+        <option value="Carolyn Francis">Carolyn Francis</option>
+        <option value="Serah Francis">Serah Francis</option>
+        <option value="Monica Francis">Monica Francis</option>
+        <option value="Estha Goila">Estha Goila</option>
+        <option value="Moses Goila">Moses Goila</option>
+        <option value="David Goila">David Goila</option>
+        <option value="Patrick Noah">Patrick Noah</option>
+        <option value="Clement Leva">Clement Leva</option>
+        <option value="Mark Steven">Mark Steven</option>
+        <option value="John Steven">John Steven</option>
+        <option value="Vinnie Steven">Vinnie Steven</option>
+        <option value="Eric Gabriel">Eric Gabriel</option>
+        <option value="Yaku Gabriel">Yaku Gabriel</option>
+        <option value="Mary Gabriel">Mary Gabriel</option>
+        <option value="Leiao Gabriel">Leiao Gabriel</option>
+        <option value="Benjamin Gabriel">Benjamin Gabriel</option>
+        <option value="Horou Gabriel">Horou Gabriel</option>
+        <option value="Nicky Raymond">Nicky Raymond</option>
+        <option value="Rachel Raymond">Rachel Raymond</option>
+        <option value="Luke Raymond">Luke Raymond</option>
+        <option value="Raniah Raymond">Raniah Raymond</option>
+      </select>
+      <p class="sfx-personal-greeting" id="personalGreeting"></p>
+    </div>
+
+    <p class="sfx-greeting">
+      <strong style="color:#1e3a5f;">Greetings of Peace and Love to you!</strong><br><br>
+      The SFX Community Members in POM and Central are informed by the SFX Church Building Project Committee on proposed activities, plans, and an intended family reunion for Galeba/Nomuvana.
+    </p>
+
+    <div class="sfx-divider">
+      <div class="sfx-divider-line"></div>
+      <div class="sfx-divider-icon">&#10022;</div>
+      <div class="sfx-divider-line"></div>
+    </div>
+
+    <!-- 1. Project -->
+    <div class="sfx-card sfx-card-gold">
+      <h2><span class="sfx-badge sfx-badge-gold">1</span> Church Project Proposal</h2>
+      <p>Shortfall of <strong class="sfx-highlight">K5,271.95</strong> from target <strong>K20,000.00</strong>.</p>
+      <p>We humbly ask for donations of <strong>K50.00 to K100.00</strong>:</p>
+      <div class="sfx-info sfx-info-dashed">
+        <strong>Account Name:</strong> St Francis Xavier Galeba Catholic Church<br>
+        <strong>Account No:</strong> 0000846607<br>
+        <strong>Bank:</strong> BSP Harbour City
+      </div>
+      <p class="sfx-small">&#128241; Forward deposit slip to Mr Charles Mogona via WhatsApp <a href="https://wa.me/67575517636" style="color:#25d366; text-decoration:none; font-weight:600;">7551 7636</a></p>
+    </div>
+
+    <!-- 2. Raffle -->
+    <div class="sfx-card sfx-card-blue">
+      <h2><span class="sfx-badge sfx-badge-blue">2</span> Raffle Ticket Draws</h2>
+      <p>We call on all sons and daughters of Galeba/Nomuvana to sponsor or donate item(s) for the raffle.</p>
+      <div class="sfx-info sfx-info-solid">
+        <p style="text-align:center; font-weight:600; color:#1e3a5f; margin:0 0 8px;">&#128197; Raffle Draw Details</p>
+        <div class="sfx-raffle-row">
+          <div class="sfx-raffle-item"><div class="sfx-raffle-label">Date</div><div class="sfx-raffle-value">Fri, 25 Dec 2026</div></div>
+          <div class="sfx-raffle-item"><div class="sfx-raffle-label">Time</div><div class="sfx-raffle-value">11:00 AM</div></div>
+          <div class="sfx-raffle-item"><div class="sfx-raffle-label">Venue</div><div class="sfx-raffle-value">Buinigo SFX Ground</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Reunion -->
+    <div class="sfx-card sfx-card-red">
+      <h2><span class="sfx-badge sfx-badge-red">3</span> Family Reunion</h2>
+      <p>A special gathering for Galeba/Nomuvana sons and daughters.</p>
+      <div class="sfx-info sfx-info-red" style="text-align:center;">
+        <strong style="color:#c75b5b; font-size:14px;">&#128197; 23rd August 2026</strong><br>
+        <strong>Venue:</strong> <em>Dellasalle Bomana School Hall</em><br>
+        <span class="sfx-small">(Tentative — pending School Principal's feedback, per Mr Charles Mogona)</span>
+      </div>
+      <p style="margin-top:8px;">&#127838; <strong>Please bring a packet of scones or a loaf of bread</strong> to share.</p>
+    </div>
+
+
+    <!-- Transport -->
+    <div class="sfx-card sfx-card-blue">
+      <h2><span class="sfx-badge sfx-badge-blue">&#128652;</span> Transport — Pickup & Drop-off</h2>
+      <p>Transport will be available for members and families who require <strong>pickup and drop-off</strong> for the Family Reunion.</p>
+      <div class="sfx-info sfx-info-solid">
+        <strong>Need transport?</strong><br>
+        Use the button below to provide your name, number of family members, pickup/drop-off venue, and preferred arrangement. Your request will be sent directly to the organizers via WhatsApp for coordination.
+      </div>
+      <button class="sfx-btn" type="button" onclick="openTransportModal()">&#128652; Request Pickup / Drop-off</button>
+    </div>
+
+    <!-- Interactive Attendance -->
+    <div class="sfx-attendance-bar">
+      <h3>&#128591; Family Reunion Attendance</h3>
+      <p>Let us know you're coming! Tap below to confirm.</p>
+      <button class="sfx-btn" type="button" onclick="openModal()">&#10004; Confirm My Attendance</button>
+    </div>
+
+    <!-- Attendance List -->
+    <div class="sfx-list-wrap">
+      <h4>&#128203; Confirmed Attendees</h4>
+      <div id="attendeeList">
+        <div class="sfx-attendee"><div class="sfx-attendee-avatar">SL</div><div class="sfx-attendee-name">Mr Steven Leva</div><div class="sfx-attendee-count">Vice Chairman</div><div class="sfx-attendee-status">Going</div></div>
+        <div class="sfx-attendee"><div class="sfx-attendee-avatar">JF</div><div class="sfx-attendee-name">Mr John Francis</div><div class="sfx-attendee-count">Chairperson</div><div class="sfx-attendee-status">Going</div></div>
+        <div class="sfx-attendee"><div class="sfx-attendee-avatar">CM</div><div class="sfx-attendee-name">Mr Charles Mogona</div><div class="sfx-attendee-count">Treasurer</div><div class="sfx-attendee-status">Going</div></div>
+        <div class="sfx-attendee"><div class="sfx-attendee-avatar">SG</div><div class="sfx-attendee-name">Mr Simon Gerega</div><div class="sfx-attendee-count">Technical Officer</div><div class="sfx-attendee-status">Going</div></div>
+      </div>
+      <p class="sfx-note" style="margin-top:10px;">Names shown above are committee members. Add yours by confirming above!<br><span class="sfx-small">Attendance added here is shown on this device only; WhatsApp is used to send the actual confirmation.</span></p>
+    </div>
+
+    <!-- Committee -->
+    <div class="sfx-list-wrap" style="margin-top:14px;">
+      <h4>&#128220; SFX Church Building Committee</h4>
+      <div class="sfx-committee-grid">
+        <div><div class="sig-name">Mr John Francis</div><div class="sig-role">Chairperson</div></div>
+        <div><div class="sig-name">Mr Steven Leva</div><div class="sig-role">Vice Chairman</div></div>
+        <div><div class="sig-name">Mr Simon Gerega</div><div class="sig-role">Technical Officer</div></div>
+        <div><div class="sig-name">Mr Eugene Mogona</div><div class="sig-role">Assistant Secretary</div></div>
+        <div><div class="sig-name">Mr Chris J Bagere</div><div class="sig-role">Secretary</div></div>
+        <div><div class="sig-name">Mr Charles Mogona</div><div class="sig-role">Treasurer</div></div>
+      </div>
+    </div>
+
+
+    <div class="sfx-list-wrap" style="margin-top:14px;">
+      <h4>&#128203; Transport Requests on This Device</h4>
+      <div id="transportRequestList">
+        <p class="sfx-note">Transport requests submitted from this browser will appear here. WhatsApp remains the main organizer communication channel.</p>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="sfx-list-wrap" style="margin-top:14px;">
+      <h4>&#128222; Contact Committee</h4>
+      <div class="sfx-info" style="border:none; background:#fff; padding:10px; font-size:12px;">
+        <strong>Mr Charles Mogona (Treasurer):</strong> 7478 4704 / 7551 7636<br>
+        <strong>Mr Simon Gerega:</strong> 7328 2390 / 7163 6663<br>
+        <strong>Mr Chris Bagere:</strong> 7354 3998 / 7624 9376<br>
+        <strong>Mr John Francis (Chair):</strong> 7007 3442<br>
+        <strong>Mr Eugene Mogona:</strong> 7663 1885<br>
+        <strong>Mr Steven Leva (Vice Chairman):</strong> Contact via Chairperson
+      </div>
+    </div>
+  </div>
+
+  <div class="sfx-footer">
+    <p>Holy Trinity Parish, Boregaina &nbsp;|&nbsp; Tel: 7634 0013 / 7354 3998</p>
+  </div>
+</div>
+
+
+<!-- Transport Request Modal -->
+<div class="sfx-modal-overlay" id="transportModal" role="dialog" aria-modal="true" aria-labelledby="transportTitle">
+  <div class="sfx-modal">
+    <span class="sfx-modal-close" onclick="closeTransportModal()">&times;</span>
+    <div id="transportForm">
+      <h3 id="transportTitle">&#128652; Transport Request</h3>
+      <p class="sfx-modal-sub">Family Reunion — 23rd August 2026</p>
+
+      <div class="sfx-form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="transportName" placeholder="e.g. Peter Mogona">
+      </div>
+
+      <div class="sfx-form-group">
+        <label>Number of Family Members</label>
+        <select id="transportCount">
+          <option value="Just me">Just me</option>
+          <option value="+1 family member">+1 family member</option>
+          <option value="+2 family members">+2 family members</option>
+          <option value="+3 family members">+3 family members</option>
+          <option value="+4 family members">+4 family members</option>
+          <option value="+5 or more">+5 or more</option>
+        </select>
+      </div>
+
+      <div class="sfx-form-group">
+        <label>Transport Required</label>
+        <select id="transportType">
+          <option value="Pickup and drop-off">Pickup and drop-off</option>
+          <option value="Pickup only">Pickup only</option>
+          <option value="Drop-off only">Drop-off only</option>
+        </select>
+      </div>
+
+      <div class="sfx-form-group">
+        <label>Pickup / Drop-off Venue</label>
+        <input type="text" id="transportVenue" placeholder="e.g. Gerehu Stage 2">
+      </div>
+
+      <div class="sfx-form-group">
+        <label>Contact Number</label>
+        <input type="tel" id="transportPhone" placeholder="7XXX XXXX">
+      </div>
+
+      <div class="sfx-form-group">
+        <label>Additional Information (optional)</label>
+        <input type="text" id="transportNotes" placeholder="Landmark, preferred pickup time, etc.">
+      </div>
+
+      <button class="sfx-submit-btn" type="button" onclick="submitTransportRequest()">
+        <span>&#128172;</span> Send Transport Request via WhatsApp
+      </button>
+      <p class="sfx-note">Your request will be sent to Mr Charles Mogona (7551 7636) so organizers can coordinate the transport.</p>
+    </div>
+
+    <div id="transportSuccess" class="sfx-success" style="display:none;">
+      <div class="sfx-success-icon">&#10004;</div>
+      <h4>Request Sent</h4>
+      <p>Your transport request has been prepared for WhatsApp.<br>The organizers can now coordinate your pickup/drop-off.</p>
+      <button class="sfx-btn" type="button" onclick="closeTransportModal()" style="margin-top:4px;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="sfx-modal-overlay" id="attendanceModal" role="dialog" aria-modal="true" aria-labelledby="attendanceTitle">
+  <div class="sfx-modal">
+    <span class="sfx-modal-close" onclick="closeModal()">&times;</span>
+    <div id="modalForm">
+      <h3 id="attendanceTitle">&#128591; Confirm Attendance</h3>
+      <p class="sfx-modal-sub">Family Reunion — 23rd August 2026</p>
+      <div class="sfx-form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="attName" placeholder="e.g. Peter Mogona">
+      </div>
+      <div class="sfx-form-group">
+        <label>Number of Family Members Attending</label>
+        <select id="attCount">
+          <option value="Just me">Just me</option>
+          <option value="+1 family">+1 family member</option>
+          <option value="+2 family">+2 family members</option>
+          <option value="+3 family">+3 family members</option>
+          <option value="+4 family">+4 family members</option>
+          <option value="+5+ family">+5 or more</option>
+        </select>
+      </div>
+      <div class="sfx-form-group">
+        <label>Contact Number (optional)</label>
+        <input type="tel" id="attPhone" placeholder="7XXX XXXX">
+      </div>
+      <div class="sfx-form-group">
+        <label>Do you require pickup / drop-off?</label>
+        <select id="attTransport" onchange="toggleAttendanceTransport()">
+          <option value="No transport required">No transport required</option>
+          <option value="Yes — pickup and drop-off">Yes — pickup and drop-off</option>
+          <option value="Pickup only">Pickup only</option>
+          <option value="Drop-off only">Drop-off only</option>
+        </select>
+      </div>
+      <div id="attendanceTransportFields" style="display:none;">
+        <div class="sfx-form-group">
+          <label>Pickup / Drop-off Venue</label>
+          <input type="text" id="attVenue" placeholder="e.g. Gerehu Stage 2">
+        </div>
+        <div class="sfx-form-group">
+          <label>Transport Notes (optional)</label>
+          <input type="text" id="attTransportNotes" placeholder="Landmark, time preference, etc.">
+        </div>
+      </div>
+      <button class="sfx-submit-btn" type="button" onclick="submitAttendance()">
+        <span>&#128172;</span> Send Confirmation via WhatsApp
+      </button>
+      <p class="sfx-note">This will open WhatsApp with a pre-filled message to Mr Charles Mogona (7551 7636).</p>
+    </div>
+    <div id="modalSuccess" class="sfx-success" style="display:none;">
+      <div class="sfx-success-icon">&#10004;</div>
+      <h4>Thank You!</h4>
+      <p>Your attendance has been noted.<br>God bless you!</p>
+      <button class="sfx-btn" type="button" onclick="closeModal()" style="margin-top:4px;">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  function toggleAttendanceTransport() {
+    var value = document.getElementById('attTransport').value;
+    var fields = document.getElementById('attendanceTransportFields');
+    fields.style.display = value === 'No transport required' ? 'none' : 'block';
+  }
+
+  function openTransportModal() {
+    document.getElementById('transportModal').classList.add('active');
+    document.body.classList.add('sfx-modal-open');
+
+    var selectedName = document.getElementById('nameSelector').value;
+    if (selectedName) {
+      document.getElementById('transportName').value = selectedName;
+    }
+
+    var attPhone = document.getElementById('attPhone').value.trim();
+    if (attPhone) {
+      document.getElementById('transportPhone').value = attPhone;
+    }
+  }
+
+  function closeTransportModal() {
+    document.getElementById('transportModal').classList.remove('active');
+    if (!document.getElementById('attendanceModal').classList.contains('active')) {
+      document.body.classList.remove('sfx-modal-open');
+    }
+  }
+
+  function addTransportRequestToLocalList(name, count, type, venue) {
+    var list = document.getElementById('transportRequestList');
+    if (!list) return;
+
+    var note = list.querySelector('.sfx-note');
+    if (note) note.remove();
+
+    var div = document.createElement('div');
+    div.className = 'sfx-attendee';
+
+    var initials = name.split(/\s+/).map(function(n){ return n[0] || ''; }).join('').substring(0,2).toUpperCase();
+
+    var avatar = document.createElement('div');
+    avatar.className = 'sfx-attendee-avatar';
+    avatar.textContent = initials;
+
+    var nameEl = document.createElement('div');
+    nameEl.className = 'sfx-attendee-name';
+    nameEl.textContent = name;
+
+    var details = document.createElement('div');
+    details.className = 'sfx-attendee-count';
+    details.textContent = type + ' • ' + venue;
+
+    var status = document.createElement('div');
+    status.className = 'sfx-attendee-status';
+    status.textContent = 'Requested';
+
+    div.appendChild(avatar);
+    div.appendChild(nameEl);
+    div.appendChild(details);
+    div.appendChild(status);
+    list.insertBefore(div, list.firstChild);
+  }
+
+  function submitTransportRequest() {
+    var btn = document.querySelector('#transportForm .sfx-submit-btn');
+    if (btn.disabled) return;
+
+    var name = document.getElementById('transportName').value.trim();
+    var count = document.getElementById('transportCount').value;
+    var type = document.getElementById('transportType').value;
+    var venue = document.getElementById('transportVenue').value.trim();
+    var phone = document.getElementById('transportPhone').value.trim();
+    var notes = document.getElementById('transportNotes').value.trim();
+
+    if (!name) {
+      alert('Please enter your full name.');
+      document.getElementById('transportName').focus();
+      return;
+    }
+    if (!venue) {
+      alert('Please enter your pickup / drop-off venue.');
+      document.getElementById('transportVenue').focus();
+      return;
+    }
+    if (!phone) {
+      alert('Please enter a contact number so the organizers can coordinate with you.');
+      document.getElementById('transportPhone').focus();
+      return;
+    }
+
+    btn.disabled = true;
+
+    var msg = 'SFX GALEBA FAMILY REUNION — TRANSPORT REQUEST\\n\\n' +
+              'Name: ' + name + '\\n' +
+              'Family members: ' + count + '\\n' +
+              'Transport required: ' + type + '\\n' +
+              'Pickup / drop-off venue: ' + venue + '\\n' +
+              'Contact: ' + phone +
+              (notes ? '\\nAdditional information: ' + notes : '') +
+              '\\n\\nPlease confirm and coordinate the transport arrangement.';
+
+    var waUrl = 'https://wa.me/67575517636?text=' + encodeURIComponent(msg);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    addTransportRequestToLocalList(name, count, type, venue);
+
+    document.getElementById('transportForm').style.display = 'none';
+    document.getElementById('transportSuccess').style.display = 'block';
+  }
+
+  function updateGreeting() {
+    var sel = document.getElementById('nameSelector');
+    var name = sel.value;
+    var greeting = document.getElementById('personalGreeting');
+    if (name) {
+      greeting.innerHTML = '<span class=\"dear\">Dear</span> ' + name + ',';
+      document.getElementById('attName').value = name;
+    } else {
+      greeting.innerHTML = '';
+    }
+  }
+  function openModal() {
+    document.getElementById('attendanceModal').classList.add('active');
+    document.body.classList.add('sfx-modal-open');
+    document.getElementById('modalForm').style.display = 'block';
+    document.getElementById('modalSuccess').style.display = 'none';
+    var selName = document.getElementById('nameSelector').value;
+    if (selName) {
+      document.getElementById('attName').value = selName;
+    }
+  }
+  function closeModal() {
+    document.getElementById('attendanceModal').classList.remove('active');
+  }
+  function submitAttendance() {
+    var submitBtn = document.querySelector('.sfx-submit-btn');
+    if (submitBtn.disabled) return;
+    var name = document.getElementById('attName').value.trim();
+    var count = document.getElementById('attCount').value;
+    var phone = document.getElementById('attPhone').value.trim();
+    var transport = document.getElementById('attTransport').value;
+    var venue = document.getElementById('attVenue').value.trim();
+    var transportNotes = document.getElementById('attTransportNotes').value.trim();
+    if (!name) {
+      alert('Please enter your name.');
+      document.getElementById('attName').focus();
+      return;
+    }
+    if (transport !== 'No transport required' && !venue) {
+      alert('Please enter your pickup / drop-off venue.');
+      document.getElementById('attVenue').focus();
+      return;
+    }
+    submitBtn.disabled = true;
+    var msg = 'Hello, I would like to confirm my attendance for the SFX Galeba Family Reunion on 23rd August 2026.
+
+' +
+              'Name: ' + name + '
+' +
+              'Family members: ' + count +
+              (phone ? '
+Contact: ' + phone : '') +
+              '
+
+God bless!';
+    var waUrl = 'https://wa.me/67575517636?text=' + encodeURIComponent(msg);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    document.getElementById('modalForm').style.display = 'none';
+    document.getElementById('modalSuccess').style.display = 'block';
+    var list = document.getElementById('attendeeList');
+    var initials = name.split(' ').map(function(n){return n[0];}).join('').substring(0,2).toUpperCase();
+    var div = document.createElement('div');
+    div.className = 'sfx-attendee';
+    div.innerHTML = '<div class=\"sfx-attendee-avatar\">' + initials + '</div><div class=\"sfx-attendee-name\">' + name + '</div><div class=\"sfx-attendee-count\">' + count + '</div><div class=\"sfx-attendee-status\">Going</div>';
+    list.insertBefore(div, list.firstChild);
+  }
+  document.getElementById('attendanceModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('transportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTransportModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeTransportModal();
+    }
+  });
+</script>
+
+</body>
+</html>
